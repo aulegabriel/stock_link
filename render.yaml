@@ -1,18 +1,32 @@
 # Render Blueprint: Dashboard -> New -> Blueprint -> pick this repository.
-# You'll be asked for DATABASE_URL (paste your Neon or Render Postgres connection string).
+# Creates (or adopts) the free Postgres database and the web service, both in Frankfurt.
+
+databases:
+  - name: stocklink-db
+    plan: free
+    region: frankfurt
+    postgresMajorVersion: "16"
+    databaseName: stocklink_db
+    user: stocklink_db_user
+    ipAllowList: []          # only Render services can connect; no outside access
+
 services:
   - type: web
     name: stocklink
     runtime: python
     plan: free
-    region: frankfurt   # closest Render region to Nigeria; put the database in Frankfurt too
+    region: frankfurt   # closest Render region to Nigeria, same as the database
     buildCommand: bash build.sh
     startCommand: python -m gunicorn config.wsgi:application --workers 2 --timeout 60
     envVars:
+      # Filled in automatically from the database above.
+      # To use Neon instead, replace these 4 lines with:  - key: DATABASE_URL / sync: false
       - key: DATABASE_URL
-        sync: false
+        fromDatabase:
+          name: stocklink-db
+          property: connectionString
       - key: SECRET_KEY
-        generateValue: true
+        generateValue: true    # Render makes a random one
       - key: DEBUG
         value: "False"
       - key: SITE_NAME
