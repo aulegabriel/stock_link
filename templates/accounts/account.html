@@ -1,0 +1,33 @@
+{% extends "layouts/app.html" %}
+{% block title %}My account{% endblock %}
+{% block page_title %}My account{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header">Personal details</div>
+      <div class="card-body">
+        <form method="post">{% csrf_token %}
+          {% include "partials/form_fields.html" with form=form %}
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="small text-muted">Role: <strong>{{ user.get_role_display }}</strong> · Username: {{ user.username }}</span>
+            <button class="btn btn-primary">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header">Change password</div>
+      <div class="card-body">
+        <form method="post">{% csrf_token %}
+          <input type="hidden" name="change_password" value="1">
+          {% include "partials/form_fields.html" with form=password_form %}
+          <div class="text-end"><button class="btn btn-primary">Change password</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

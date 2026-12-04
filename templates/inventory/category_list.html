@@ -1,0 +1,47 @@
+{% extends "layouts/app.html" %}
+{% block title %}Categories{% endblock %}
+{% block page_title %}Categories{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card">
+      {% if categories %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead><tr><th>Category</th><th class="text-end">Products</th>{% if user.is_business_admin %}<th></th>{% endif %}</tr></thead>
+          <tbody>
+            {% for c in categories %}
+            <tr>
+              <td><a href="{% url 'inventory:product_list' %}?category={{ c.pk }}" class="fw-semibold text-reset">{{ c.name }}</a>{% if c.description %}<div class="small text-muted">{{ c.description }}</div>{% endif %}</td>
+              <td class="text-end">{{ c.product_count }}</td>
+              {% if user.is_business_admin %}
+              <td class="text-end text-nowrap">
+                <a href="{% url 'inventory:category_edit' c.pk %}" class="btn btn-sm btn-light border">Edit</a>
+                <a href="{% url 'inventory:category_delete' c.pk %}" class="btn btn-sm btn-light border text-danger"><i class="bi bi-trash3"></i></a>
+              </td>
+              {% endif %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state"><i class="bi bi-tags"></i>No categories yet. Categories help you group products, e.g. “Beverages”, “Pipes & fittings”, “Fabrics”.</div>
+      {% endif %}
+    </div>
+  </div>
+  {% if user.is_business_admin %}
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-header">Add a category</div>
+      <div class="card-body">
+        <form method="post">{% csrf_token %}
+          {% include "partials/form_fields.html" %}
+          <div class="text-end"><button class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i> Add category</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

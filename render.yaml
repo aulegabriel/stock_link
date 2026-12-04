@@ -1,0 +1,28 @@
+# Render Blueprint: Dashboard -> New -> Blueprint -> pick this repository.
+# You'll be asked for DATABASE_URL (paste your Neon or Render Postgres connection string).
+services:
+  - type: web
+    name: stocklink
+    runtime: python
+    plan: free
+    region: frankfurt   # closest Render region to Nigeria; put the database in Frankfurt too
+    buildCommand: bash build.sh
+    startCommand: python -m gunicorn config.wsgi:application --workers 2 --timeout 60
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: SITE_NAME
+        value: StockLink
+      - key: PAYMENT_GATEWAY
+        value: demo
+      # Keeps the test checkout working online (for the project demonstration).
+      # Set to "False" once a real gateway (opay/paystack) is configured.
+      - key: ALLOW_DEMO_PAYMENTS
+        value: "True"
+      # Loads the Makurdi demo businesses on the first deploy (skipped if already loaded).
+      - key: SEED_DEMO
+        value: "True"

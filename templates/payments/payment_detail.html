@@ -1,0 +1,51 @@
+{% extends "layouts/app.html" %}
+{% load ui %}
+{% block title %}Payment {{ payment.reference }}{% endblock %}
+{% block breadcrumb %}<a href="{% url 'payment_admin:list' %}" class="small text-muted"><i class="bi bi-arrow-left"></i> Payments</a>{% endblock %}
+{% block page_title %}Payment {{ payment.reference }}{% endblock %}
+{% block content %}
+{% if payment.needs_attention %}
+<div class="alert alert-warning d-flex align-items-center gap-2">
+  <i class="bi bi-exclamation-triangle"></i><div class="flex-grow-1">{{ payment.note }}</div>
+  {% if user.is_business_admin %}<form method="post" action="{% url 'payment_admin:resolve' payment.pk %}">{% csrf_token %}<button class="btn btn-sm btn-warning">Mark resolved</button></form>{% endif %}
+</div>
+{% endif %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">Payment details {% include "partials/payment_badge.html" with pay=payment %}</div>
+      <div class="card-body">
+        <dl class="dl-grid">
+          <dt>Reference</dt><dd><code>{{ payment.reference }}</code></dd>
+          <dt>Amount</dt><dd class="fs-5">{{ payment.amount|naira }}</dd>
+          <dt>Item</dt><dd>{{ payment.quantity }} × {{ payment.description }} <span class="text-muted fw-normal">({{ payment.get_item_type_display|lower }}, {{ payment.unit_price|naira }} each)</span></dd>
+          <dt>Gateway</dt><dd>{{ payment.gateway|upper }}{% if payment.gateway_order_no %} · <span class="text-muted fw-normal">{{ payment.gateway_order_no }}</span>{% endif %}</dd>
+          <dt>Created</dt><dd>{{ payment.created_at|date:"d M Y, H:i" }}</dd>
+          <dt>Paid</dt><dd>{{ payment.paid_at|date:"d M Y, H:i"|default:"—" }}</dd>
+          <dt>Inventory</dt><dd>
+            {% if payment.transaction %}<a href="{{ payment.transaction.product.get_absolute_url }}">Sale recorded</a> — stock reduced by {{ payment.transaction.quantity }} (balance {{ payment.transaction.balance_after }})
+            {% elif payment.item_type == 'service' %}<span class="text-muted fw-normal">Service — no stock change</span>
+            {% else %}<span class="text-muted fw-normal">No stock change yet</span>{% endif %}</dd>
+          {% if payment.note and not payment.needs_attention %}<dt>Note</dt><dd class="fw-normal">{{ payment.note }}</dd>{% endif %}
+        </dl>
+        {% if payment.status == 'pending' %}
+        <form method="post" action="{% url 'payment_admin:recheck' payment.pk %}" class="mt-3">{% csrf_token %}<button class="btn btn-light border"><i class="bi bi-arrow-clockwise me-1"></i> Check status with provider</button></form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-header">Customer</div>
+      <div class="card-body">
+        <dl class="dl-grid" style="grid-template-columns:90px 1fr">
+          <dt>Name</dt><dd>{{ payment.customer_name }}</dd>
+          <dt>Email</dt><dd><a href="mailto:{{ payment.customer_email }}">{{ payment.customer_email }}</a></dd>
+          <dt>Phone</dt><dd><a href="tel:{{ payment.customer_phone }}">{{ payment.customer_phone }}</a></dd>
+        </dl>
+        {% if customer_whatsapp %}<a href="{{ customer_whatsapp }}" target="_blank" rel="noopener" class="btn btn-outline-whatsapp w-100 mt-3"><i class="bi bi-whatsapp me-1"></i> Message customer</a>{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

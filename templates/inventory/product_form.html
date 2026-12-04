@@ -1,0 +1,61 @@
+{% extends "layouts/app.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block breadcrumb %}<a href="{% if product %}{{ product.get_absolute_url }}{% else %}{% url 'inventory:product_list' %}{% endif %}" class="small text-muted"><i class="bi bi-arrow-left"></i> {% if product %}{{ product.name }}{% else %}Products{% endif %}</a>{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block content %}
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card mb-4">
+        <div class="card-header">Product details</div>
+        <div class="card-body">
+          {% include "partials/field.html" with field=form.name %}
+          <div class="row">
+            <div class="col-md-6">
+              {% include "partials/field.html" with field=form.category %}
+              <div class="form-text mt-n2 mb-3"><a href="{% url 'inventory:category_list' %}" target="_blank">Manage categories</a></div>
+            </div>
+            <div class="col-md-6">{% include "partials/field.html" with field=form.sku %}</div>
+          </div>
+          {% include "partials/field.html" with field=form.description %}
+          {% include "partials/field.html" with field=form.image %}
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">Pricing and stock control</div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-4">{% include "partials/field.html" with field=form.unit %}</div>
+            <div class="col-md-4">{% include "partials/field.html" with field=form.cost_price %}</div>
+            <div class="col-md-4">{% include "partials/field.html" with field=form.price %}</div>
+            <div class="col-md-6">{% include "partials/field.html" with field=form.reorder_level %}</div>
+            {% if form.opening_stock %}<div class="col-md-6">{% include "partials/field.html" with field=form.opening_stock %}</div>
+            {% else %}
+            <div class="col-md-6">
+              <label class="form-label">Current stock</label>
+              <div class="form-control bg-light">{{ product.quantity }} {{ product.get_unit_display|lower }}(s)</div>
+              <div class="form-text">Change stock by <a href="{% url 'inventory:transaction_create' %}?product={{ product.pk }}">recording a transaction</a>, so history stays accurate.</div>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card mb-4">
+        <div class="card-header">Visibility</div>
+        <div class="card-body">
+          {% include "partials/field.html" with field=form.show_on_profile %}
+          {% include "partials/field.html" with field=form.is_active %}
+        </div>
+      </div>
+      <div class="d-grid gap-2">
+        <button class="btn btn-primary btn-lg"><i class="bi bi-check2 me-1"></i> Save product</button>
+        {% if not product %}<button class="btn btn-light border" name="add_another" value="1">Save and add another</button>{% endif %}
+        {% if product %}<a href="{% url 'inventory:product_delete' product.pk %}" class="btn btn-link text-danger">Delete product</a>{% endif %}
+      </div>
+    </div>
+  </div>
+</form>
+{% endblock %}

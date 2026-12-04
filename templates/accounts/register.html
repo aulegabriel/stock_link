@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Register your business{% endblock %}
+{% block body %}
+<div class="auth-wrap">
+  {% include "accounts/_auth_side.html" %}
+  <div class="auth-form">
+    <div class="inner" style="max-width:560px">
+      <a href="{% url 'core:home' %}" class="d-lg-none d-flex align-items-center gap-2 fw-bold fs-5 mb-4 text-body"><span class="brand-mark"><i class="bi bi-box-seam"></i></span>{{ SITE_NAME }}</a>
+      <h1 class="h3 fw-bold mb-1">Register your business</h1>
+      <p class="text-muted mb-4">You'll be the administrator. You can add staff later.</p>
+      <form method="post" novalidate>{% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="small-caps mb-2">Your business</div>
+        {% include "partials/field.html" with field=form.business_name %}
+        <div class="row">
+          <div class="col-sm-6">{% include "partials/field.html" with field=form.business_type %}</div>
+          <div class="col-sm-6">{% include "partials/field.html" with field=form.category %}</div>
+          <div class="col-sm-6">{% include "partials/field.html" with field=form.city %}</div>
+          <div class="col-sm-6">{% include "partials/field.html" with field=form.state %}</div>
+        </div>
+        {% include "partials/field.html" with field=form.whatsapp %}
+        <div class="small-caps mb-2 mt-2">Your login</div>
+        <div class="row">
+          <div class="col-sm-6">{% include "partials/field.html" with field=form.full_name %}</div>
+          <div class="col-sm-6">{% include "partials/field.html" with field=form.email %}</div>
+          <div class="col-sm-6">{% include "partials/field.html" with field=form.password1 %}</div>
+          <div class="col-sm-6">{% include "partials/field.html" with field=form.password2 %}</div>
+        </div>
+        <button class="btn btn-primary btn-lg w-100 mt-2">Create account</button>
+      </form>
+      <p class="text-center text-muted mt-4 mb-0">Already registered? <a href="{% url 'accounts:login' %}" class="fw-semibold">Sign in</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}

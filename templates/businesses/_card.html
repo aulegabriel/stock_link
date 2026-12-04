@@ -1,0 +1,23 @@
+{% load ui %}
+<div class="card biz-card position-relative">
+  <div class="card-body d-flex flex-column">
+    <div class="d-flex gap-3 align-items-start mb-3">
+      {% if b.logo %}<img src="{{ b.logo.url }}" class="biz-logo" alt="">{% else %}<div class="biz-logo">{{ b.name|initials }}</div>{% endif %}
+      <div class="min-w-0">
+        <h5 class="fw-bold mb-1 text-truncate"><a href="{{ b.get_absolute_url }}" class="stretched-link text-reset">{{ b.name }}</a></h5>
+        <div class="small text-muted"><i class="bi bi-tag me-1"></i>{{ b.get_category_display }}</div>
+        {% if b.short_location %}<div class="small text-muted"><i class="bi bi-geo-alt me-1"></i>{{ b.short_location }}</div>{% endif %}
+      </div>
+    </div>
+    {% if b.description %}<p class="text-muted small mb-3">{{ b.description|truncatechars:120 }}</p>{% endif %}
+    <div class="mt-auto d-flex align-items-center justify-content-between gap-2">
+      <div class="small text-muted">
+        {% if b.product_count %}<span class="me-2"><i class="bi bi-box"></i> {{ b.product_count }} product{{ b.product_count|pluralize }}</span>{% endif %}
+        {% if b.service_count %}<span><i class="bi bi-tools"></i> {{ b.service_count }} service{{ b.service_count|pluralize }}</span>{% endif %}
+      </div>
+      {% if b.whatsapp or b.phone %}
+      <a href="{{ b.whatsapp_url }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-whatsapp position-relative" style="z-index:2"><i class="bi bi-whatsapp"></i> Chat</a>
+      {% endif %}
+    </div>
+  </div>
+</div>

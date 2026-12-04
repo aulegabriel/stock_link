@@ -1,0 +1,102 @@
+{% extends "layouts/public.html" %}
+{% load ui %}
+{% block title %}Inventory, visibility and payments for SMEs{% endblock %}
+{% block content %}
+<section class="hero py-5">
+  <div class="container py-lg-5">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <span class="badge rounded-pill bg-white bg-opacity-10 border border-light border-opacity-25 px-3 py-2 mb-3 fw-semibold">
+           Built for Nigerian small businesses and artisans
+        </span>
+        <h1 class="mb-3">Know your stock.<br>Get found. Get paid.</h1>
+        <p class="lead mb-4" style="max-width:560px">Replace notebooks and scattered spreadsheets with one simple system: record stock in and out, get low-stock warnings, show customers what you offer, chat on WhatsApp and accept online payments.</p>
+        <form action="{% url 'businesses:directory' %}" method="get" class="hero-search d-flex gap-2 mb-3" style="max-width:560px">
+          <span class="d-flex align-items-center ps-2 text-muted"><i class="bi bi-search"></i></span>
+          <input type="search" name="q" class="form-control" placeholder="Search shops, plumbers, tailors, electricians…" aria-label="Search businesses">
+          <button class="btn btn-primary px-4">Search</button>
+        </form>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{% url 'accounts:register' %}" class="btn btn-light fw-bold"><i class="bi bi-shop me-1"></i> Register your business  it's free</a>
+          <a href="{% url 'businesses:directory' %}" class="btn btn-outline-light">Browse businesses</a>
+        </div>
+      </div>
+      <div class="col-lg-5 d-none d-lg-block">
+        <div class="hero-card">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="fw-bold">Today's stock snapshot</span>
+            <span class="badge text-bg-light">Example</span>
+          </div>
+          <div class="mini-row"><span><i class="bi bi-box me-2"></i>PVC pipe ¾"</span><span class="status-pill status-ok">48 left</span></div>
+          <div class="mini-row"><span><i class="bi bi-box me-2"></i>Ankara fabric (yard)</span><span class="status-pill status-low">6 left</span></div>
+          <div class="mini-row"><span><i class="bi bi-box me-2"></i>13A wall socket</span><span class="status-pill status-out">Out</span></div>
+          <div class="mini-row"><span><i class="bi bi-arrow-down-left me-2"></i>Stock received</span><span class="fw-bold">+120</span></div>
+          <div class="mini-row"><span><i class="bi bi-credit-card me-2"></i>Paid online</span><span class="fw-bold">₦86,500</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section pb-4">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+      <div>
+        <div class="small-caps mb-1">For customers</div>
+        <h2 class="section-title mb-0">What do you need today?</h2>
+      </div>
+      <a href="{% url 'businesses:directory' %}" class="fw-semibold">See all businesses </a>
+    </div>
+    <div class="cat-grid">
+      {% for code, label, icon in service_categories %}
+      <a class="cat-chip" href="{% url 'businesses:directory' %}?category={{ code }}"><i class="bi {{ icon }}"></i>{{ label }}</a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% if featured %}
+<section class="section pt-4">
+  <div class="container">
+    <h2 class="section-title mb-4">Recently updated businesses</h2>
+    <div class="row g-3">
+      {% for b in featured %}
+      <div class="col-md-6 col-lg-4">{% include "businesses/_card.html" with b=b %}</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section bg-white border-top border-bottom">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="small-caps mb-1">For SMEs and service providers</div>
+      <h2 class="section-title">Everything in one place, nothing complicated</h2>
+      <p class="text-muted mx-auto" style="max-width:620px">Inventory management is the heart of the system. Your business profile, WhatsApp and online payments are connected to it, so a sale made online updates your stock automatically.</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-4"><div class="feature-icon mb-3"><i class="bi bi-box-seam"></i></div><h5 class="fw-bold">Product & stock records</h5><p class="text-muted mb-0">Add products with categories, prices and minimum stock levels. Quantities stay accurate because every change is a recorded transaction.</p></div>
+      <div class="col-md-6 col-lg-4"><div class="feature-icon mb-3"><i class="bi bi-arrow-left-right"></i></div><h5 class="fw-bold">Stock in, stock out</h5><p class="text-muted mb-0">Record goods received, sales, items used on a job, returns and damages. The system updates the balance and keeps a full history.</p></div>
+      <div class="col-md-6 col-lg-4"><div class="feature-icon mb-3"><i class="bi bi-bell"></i></div><h5 class="fw-bold">Low-stock warnings</h5><p class="text-muted mb-0">See at a glance what is running low or finished, with a suggested reorder list so you never disappoint a customer.</p></div>
+      <div class="col-md-6 col-lg-4"><div class="feature-icon mb-3"><i class="bi bi-shop-window"></i></div><h5 class="fw-bold">Business profile</h5><p class="text-muted mb-0">A public page with your products, services, location and opening hours — for shops and for artisans like plumbers and tailors.</p></div>
+      <div class="col-md-6 col-lg-4"><div class="feature-icon mb-3"><i class="bi bi-whatsapp"></i></div><h5 class="fw-bold">WhatsApp contact</h5><p class="text-muted mb-0">Customers tap one button to start a WhatsApp chat with you, with a message about the item or service already filled in.</p></div>
+      <div class="col-md-6 col-lg-4"><div class="feature-icon mb-3"><i class="bi bi-credit-card-2-front"></i></div><h5 class="fw-bold">Online payments & reports</h5><p class="text-muted mb-0">Accept payments through a secure gateway. Paid orders reduce stock automatically and show up in your sales and stock reports.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="card border-0 bg-brand text-white overflow-hidden">
+      <div class="card-body p-4 p-lg-5 d-lg-flex align-items-center justify-content-between gap-4">
+        <div>
+          <h3 class="fw-bold mb-2">Still counting stock in a notebook?</h3>
+          <p class="mb-0 opacity-75">Set up your business in two minutes. Add staff, record your first stock and share your page with customers.</p>
+        </div>
+        <a href="{% url 'accounts:register' %}" class="btn btn-light btn-lg fw-bold mt-3 mt-lg-0 text-nowrap">Get started</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

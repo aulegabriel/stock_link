@@ -1,0 +1,49 @@
+{% extends "layouts/public.html" %}
+{% block title %}Find a business{% endblock %}
+{% block content %}
+<section class="bg-white border-bottom py-4">
+  <div class="container">
+    <h1 class="fw-bold h3 mb-1">Find a business or service provider</h1>
+    <p class="text-muted mb-3">Shops, artisans and service providers near you. Chat with them directly on WhatsApp.</p>
+    <form method="get" class="row g-2">
+      <div class="col-md-5">
+        <div class="input-group">
+          <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+          <input type="search" name="q" value="{{ q }}" class="form-control border-start-0" placeholder="Name, service or town">
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <select name="category" class="form-select" data-autosubmit aria-label="Category">
+          <option value="">All categories</option>
+          {% for code, label in categories %}<option value="{{ code }}" {% if code == category %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-2">
+        <select name="type" class="form-select" data-autosubmit aria-label="Type">
+          <option value="">Products & services</option>
+          <option value="products" {% if kind == 'products' %}selected{% endif %}>Sells products</option>
+          <option value="services" {% if kind == 'services' %}selected{% endif %}>Offers services</option>
+        </select>
+      </div>
+      <div class="col-md-2 d-grid"><button class="btn btn-primary">Search</button></div>
+    </form>
+  </div>
+</section>
+
+<section class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <span class="text-muted small">{{ page.paginator.count }} business{{ page.paginator.count|pluralize:"es" }} found</span>
+    {% if q or category or kind %}<a href="{% url 'businesses:directory' %}" class="small">Clear filters</a>{% endif %}
+  </div>
+  {% if page.object_list %}
+  <div class="row g-3">
+    {% for b in page.object_list %}
+    <div class="col-md-6 col-lg-4">{% include "businesses/_card.html" with b=b %}</div>
+    {% endfor %}
+  </div>
+  {% include "partials/pagination.html" %}
+  {% else %}
+  <div class="card"><div class="empty-state"><i class="bi bi-shop"></i>No businesses match your search yet.<br><a href="{% url 'businesses:directory' %}">See all businesses</a></div></div>
+  {% endif %}
+</section>
+{% endblock %}

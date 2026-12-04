@@ -1,0 +1,47 @@
+{% extends "layouts/app.html" %}
+{% load ui %}
+{% block title %}Payments{% endblock %}
+{% block page_title %}Payments{% endblock %}
+{% block content %}
+<div class="row g-3 mb-3">
+  <div class="col-md-4"><div class="card stat-card"><div class="stat-label">Total received online</div><div class="stat-value">{{ total_received|naira:0 }}</div></div></div>
+  <div class="col-md-8"><div class="card stat-card small text-muted d-flex flex-row align-items-center gap-3"><i class="bi bi-info-circle fs-4 text-brand"></i><div>Customers pay from your public page. When a product payment succeeds, a <strong>Sale</strong> is recorded automatically and stock goes down. Active gateway: <strong>{{ PAYMENT_GATEWAY|upper }}</strong>.</div></div></div>
+</div>
+<form method="get" class="filter-bar mb-3">
+  <div class="row g-2">
+    <div class="col-md-6"><input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Reference, customer name, email or phone"></div>
+    <div class="col-8 col-md-4">
+      <select name="status" class="form-select" data-autosubmit aria-label="Status">
+        <option value="">All statuses</option>
+        {% for code, label in statuses %}<option value="{{ code }}" {% if code == status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        <option value="attention" {% if status == 'attention' %}selected{% endif %}>Needs attention</option>
+      </select>
+    </div>
+    <div class="col-4 col-md-2 d-grid"><button class="btn btn-soft">Filter</button></div>
+  </div>
+</form>
+<div class="card">
+  {% if page.object_list %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead><tr><th>Date</th><th>Reference</th><th>Item</th><th>Customer</th><th class="text-end">Amount</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for pay in page.object_list %}
+        <tr class="position-relative">
+          <td class="small text-nowrap">{{ pay.created_at|date:"d M Y, H:i" }}</td>
+          <td><a href="{% url 'payment_admin:detail' pay.pk %}" class="stretched-link fw-semibold"><code>{{ pay.reference }}</code></a></td>
+          <td>{{ pay.quantity }} × {{ pay.description }}<div class="small text-muted">{{ pay.get_item_type_display }}</div></td>
+          <td>{{ pay.customer_name }}<div class="small text-muted">{{ pay.customer_phone }}</div></td>
+          <td class="text-end fw-semibold">{{ pay.amount|naira }}</td>
+          <td>{% include "partials/payment_badge.html" %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><i class="bi bi-credit-card"></i>No payments yet. Share your public page so customers can pay you online.</div>
+  {% endif %}
+</div>
+{% include "partials/pagination.html" %}
+{% endblock %}

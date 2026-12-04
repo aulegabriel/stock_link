@@ -1,0 +1,46 @@
+{% extends "layouts/public.html" %}
+{% load ui %}
+{% block title %}Payment {{ payment.get_status_display|lower }}{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="receipt">
+    <div class="card">
+      <div class="card-body p-4 p-md-5 text-center">
+        {% if payment.status == 'successful' %}
+          <div class="receipt-icon icon-green"><i class="bi bi-check-lg"></i></div>
+          <h1 class="h3 fw-bold">Payment successful</h1>
+          <p class="text-muted">Thank you, {{ payment.customer_name }}. Your payment has been recorded for {{ business.name }}. Keep the reference below; you can send it to them on WhatsApp.</p>
+        {% elif payment.status == 'pending' %}
+          <div class="receipt-icon icon-blue"><i class="bi bi-hourglass-split"></i></div>
+          <h1 class="h3 fw-bold">Waiting for confirmation</h1>
+          <p class="text-muted">We haven't received confirmation from the payment provider yet. This page will update once it arrives.</p>
+          <a href="{% url 'payments:return' payment.reference %}" class="btn btn-light border mb-3"><i class="bi bi-arrow-clockwise me-1"></i> Check again</a>
+        {% elif payment.status == 'cancelled' %}
+          <div class="receipt-icon icon-ink"><i class="bi bi-x-lg"></i></div>
+          <h1 class="h3 fw-bold">Payment cancelled</h1>
+          <p class="text-muted">No money was taken. You can try again or contact the business.</p>
+        {% else %}
+          <div class="receipt-icon icon-red"><i class="bi bi-exclamation-lg"></i></div>
+          <h1 class="h3 fw-bold">Payment failed</h1>
+          <p class="text-muted">The payment didn't go through. If you were debited, contact {{ business.name }} with the reference below.</p>
+        {% endif %}
+
+        <dl class="dl-grid text-start border-top pt-4 mt-3" style="grid-template-columns:130px 1fr">
+          <dt>Reference</dt><dd><code>{{ payment.reference }}</code></dd>
+          <dt>Business</dt><dd>{{ business.name }}</dd>
+          <dt>Item</dt><dd>{{ payment.quantity }} × {{ payment.description }}</dd>
+          <dt>Amount</dt><dd>{{ payment.amount|naira }}</dd>
+          <dt>Date</dt><dd>{{ payment.paid_at|default:payment.created_at|date:"d M Y, H:i" }}</dd>
+          <dt>Status</dt><dd>{% include "partials/payment_badge.html" with pay=payment %}</dd>
+        </dl>
+
+        <div class="d-flex flex-wrap gap-2 justify-content-center mt-4">
+          {% if whatsapp_url %}<a href="{{ whatsapp_url }}" target="_blank" rel="noopener" class="btn btn-whatsapp"><i class="bi bi-whatsapp me-1"></i> Message {{ business.name }}</a>{% endif %}
+          <a href="{{ business.get_absolute_url }}" class="btn btn-light border">Back to {{ business.name }}</a>
+          <button onclick="window.print()" class="btn btn-light border no-print"><i class="bi bi-printer"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

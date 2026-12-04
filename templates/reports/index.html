@@ -1,0 +1,32 @@
+{% extends "layouts/app.html" %}
+{% block title %}Reports{% endblock %}
+{% block page_title %}Reports{% endblock %}
+{% block content %}
+<p class="text-muted">Every report can be filtered, printed or downloaded as a CSV file that opens in Excel.</p>
+<div class="row g-3">
+  <div class="col-md-6">
+    <a href="{% url 'reports:stock' %}" class="card stat-card text-reset biz-card">
+      <div class="d-flex gap-3"><div class="stat-icon icon-green"><i class="bi bi-boxes"></i></div>
+      <div><h5 class="fw-bold mb-1">Current stock report</h5><p class="text-muted mb-0 small">Quantity, minimum level, price and value of all {{ product_count }} active products, grouped by category.</p></div></div>
+    </a>
+  </div>
+  <div class="col-md-6">
+    <a href="{% url 'reports:low_stock' %}" class="card stat-card text-reset biz-card">
+      <div class="d-flex gap-3"><div class="stat-icon icon-amber"><i class="bi bi-exclamation-triangle"></i></div>
+      <div><h5 class="fw-bold mb-1">Low-stock & reorder report <span class="badge text-bg-warning ms-1">{{ low_count }}</span></h5><p class="text-muted mb-0 small">Items at or below their minimum level, with a suggested reorder quantity and estimated cost.</p></div></div>
+    </a>
+  </div>
+  <div class="col-md-6">
+    <a href="{% url 'reports:transactions' %}" class="card stat-card text-reset biz-card">
+      <div class="d-flex gap-3"><div class="stat-icon icon-blue"><i class="bi bi-arrow-left-right"></i></div>
+      <div><h5 class="fw-bold mb-1">Transaction history report</h5><p class="text-muted mb-0 small">All {{ txn_count }} stock movements by date, type or product, with totals and best-selling products.</p></div></div>
+    </a>
+  </div>
+  <div class="col-md-6">
+    <a href="{% url 'reports:payments' %}" class="card stat-card text-reset biz-card">
+      <div class="d-flex gap-3"><div class="stat-icon icon-ink"><i class="bi bi-credit-card"></i></div>
+      <div><h5 class="fw-bold mb-1">Online payments report</h5><p class="text-muted mb-0 small">{{ payment_count }} successful payment{{ payment_count|pluralize }}; amounts by status and by day.</p></div></div>
+    </a>
+  </div>
+</div>
+{% endblock %}

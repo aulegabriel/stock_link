@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Test checkout{% endblock %}
+{% block body_class %}bg-surface{% endblock %}
+{% block body %}
+<div class="container py-5" style="max-width:520px">
+  <div class="test-banner p-3 mb-4 small d-flex gap-2">
+    <i class="bi bi-cone-striped fs-5"></i>
+    <div><strong>Test mode.</strong> This page stands in for the payment provider (OPay / Paystack) so the full payment flow can be tested without real money. Set <code>PAYMENT_GATEWAY</code> in <code>.env</code> to use a real gateway.</div>
+  </div>
+  <div class="card">
+    <div class="card-body p-4 text-center">
+      <div class="small-caps mb-2">Pay {{ payment.business.name }}</div>
+      <div class="display-6 fw-bold mb-1">{{ payment.amount|naira }}</div>
+      <div class="text-muted mb-4">{{ payment.quantity }} × {{ payment.description }}</div>
+      <dl class="dl-grid text-start small mb-4" style="grid-template-columns:120px 1fr">
+        <dt>Reference</dt><dd><code>{{ payment.reference }}</code></dd>
+        <dt>Customer</dt><dd>{{ payment.customer_name }}</dd>
+        <dt>Email</dt><dd>{{ payment.customer_email }}</dd>
+      </dl>
+      <form method="post" class="d-grid gap-2">{% csrf_token %}
+        <button name="outcome" value="success" class="btn btn-primary btn-lg"><i class="bi bi-check-circle me-1"></i> Simulate successful payment</button>
+        <button name="outcome" value="fail" class="btn btn-light border">Simulate failed payment</button>
+        <button name="outcome" value="cancel" class="btn btn-link text-muted">Cancel</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

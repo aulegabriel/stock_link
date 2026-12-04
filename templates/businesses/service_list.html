@@ -1,0 +1,35 @@
+{% extends "layouts/app.html" %}
+{% load ui %}
+{% block title %}Services{% endblock %}
+{% block page_title %}Services{% endblock %}
+{% block page_actions %}{% if user.is_business_admin %}<a href="{% url 'business_admin:service_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i> Add service</a>{% endif %}{% endblock %}
+{% block content %}
+<p class="text-muted">Services you offer, such as repairs, installations or sewing. They appear on your public page with an <strong>Enquire on WhatsApp</strong> button, and a <strong>Pay</strong> button when a price is set.</p>
+<div class="card">
+  {% if services %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead><tr><th>Service</th><th>Price</th><th>Online payment</th><th>Visible</th>{% if user.is_business_admin %}<th></th>{% endif %}</tr></thead>
+      <tbody>
+        {% for s in services %}
+        <tr>
+          <td><div class="fw-semibold">{{ s.name }}</div><div class="small text-muted">{{ s.description|truncatechars:80 }}</div></td>
+          <td>{% if s.price %}{{ s.price|naira }} <span class="small text-muted">{{ s.price_note }}</span>{% else %}<span class="text-muted">On enquiry</span>{% endif %}</td>
+          <td>{% if s.can_pay_online %}<span class="status-pill status-ok">Enabled</span>{% else %}<span class="status-pill status-muted">No</span>{% endif %}</td>
+          <td>{% if s.is_active %}<i class="bi bi-eye text-success"></i>{% else %}<i class="bi bi-eye-slash text-muted"></i>{% endif %}</td>
+          {% if user.is_business_admin %}
+          <td class="text-end text-nowrap">
+            <a href="{% url 'business_admin:service_edit' s.pk %}" class="btn btn-sm btn-light border">Edit</a>
+            <a href="{% url 'business_admin:service_delete' s.pk %}" class="btn btn-sm btn-light border text-danger"><i class="bi bi-trash3"></i></a>
+          </td>
+          {% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><i class="bi bi-tools"></i>No services yet.{% if user.is_business_admin %}<br><a href="{% url 'business_admin:service_create' %}">Add your first service</a>{% endif %}</div>
+  {% endif %}
+</div>
+{% endblock %}

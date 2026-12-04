@@ -1,0 +1,11 @@
+Django>=5.2.8,<5.3       # 5.2.8+ is needed for Python 3.14
+requests>=2.31
+python-dotenv>=1.0
+Pillow>=10.0
+whitenoise>=6.6
+gunicorn>=23.0             # web server used on Render / Linux hosting
+dj-database-url>=2.2       # reads DATABASE_URL
+psycopg[binary]>=3.2       # PostgreSQL driver
+
+# Only if you use MySQL instead:
+# mysqlclient>=2.2

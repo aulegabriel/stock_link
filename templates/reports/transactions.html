@@ -1,0 +1,77 @@
+{% extends "layouts/app.html" %}
+{% load ui %}
+{% block title %}Transaction report{% endblock %}
+{% block breadcrumb %}<a href="{% url 'reports:index' %}" class="small text-muted no-print"><i class="bi bi-arrow-left"></i> Reports</a>{% endblock %}
+{% block page_title %}Transaction history report{% endblock %}
+{% block page_actions %}{% include "reports/_toolbar.html" %}{% endblock %}
+{% block content %}
+<h5 class="print-only fw-bold">Transaction history: {{ start|date:"d M Y" }} – {{ end|date:"d M Y" }}</h5>
+<form method="get" class="filter-bar mb-3">
+  <div class="row g-2">
+    <div class="col-6 col-md-2"><label class="form-label small mb-1">From</label><input type="date" name="from" value="{{ start|date:'Y-m-d' }}" class="form-control"></div>
+    <div class="col-6 col-md-2"><label class="form-label small mb-1">To</label><input type="date" name="to" value="{{ end|date:'Y-m-d' }}" class="form-control"></div>
+    <div class="col-6 col-md-3"><label class="form-label small mb-1">Type</label>
+      <select name="type" class="form-select"><option value="">All types</option>{% for code, label in types %}<option value="{{ code }}" {% if code == kind %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="col-6 col-md-3"><label class="form-label small mb-1">Product</label>
+      <select name="product" class="form-select"><option value="">All products</option>{% for p in products %}<option value="{{ p.pk }}" {% if p.pk|stringformat:"s" == product %}selected{% endif %}>{{ p.name }}</option>{% endfor %}</select></div>
+    <div class="col-md-2 d-grid align-items-end"><button class="btn btn-primary mt-md-4">Apply</button></div>
+  </div>
+</form>
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-md-3"><div class="card stat-card"><div class="stat-label">Transactions</div><div class="stat-value">{{ txn_total }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card"><div class="stat-label">Units in</div><div class="stat-value qty-in">+{{ totals.qty_in|default:0|qty }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card"><div class="stat-label">Units out</div><div class="stat-value qty-out">−{{ totals.qty_out|default:0|qty }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card"><div class="stat-label">Sales value</div><div class="stat-value">{{ totals.sales|default:0|naira:0 }}</div></div></div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-lg-7">
+    <div class="card h-100">
+      <div class="card-header">Summary by type</div>
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead><tr><th>Type</th><th class="text-end">Count</th><th class="text-end">Quantity</th><th class="text-end">Value</th></tr></thead>
+          <tbody>
+            {% for row in by_type %}
+            <tr><td>{{ row.label }}</td><td class="text-end">{{ row.count }}</td><td class="text-end {% if row.is_in %}qty-in{% else %}qty-out{% endif %}">{% if row.is_in %}+{% else %}−{% endif %}{{ row.qty }}</td><td class="text-end">{{ row.value|naira }}</td></tr>
+            {% empty %}<tr><td colspan="4" class="text-muted text-center py-4">No transactions in this period.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card h-100">
+      <div class="card-header">Best-selling products</div>
+      <ul class="list-group list-group-flush">
+        {% for row in top_sellers %}
+        <li class="list-group-item d-flex justify-content-between align-items-center py-3"><span><span class="badge rounded-pill bg-brand-soft text-brand me-2">{{ forloop.counter }}</span>{{ row.product__name }}</span><span class="text-end"><strong>{{ row.qty }}</strong> sold<div class="small text-muted">{{ row.value|naira }}</div></span></li>
+        {% empty %}<li class="list-group-item text-muted text-center py-4">No sales in this period.</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header d-flex justify-content-between">Transactions <span class="small text-muted fw-normal">{% if txn_total > 500 %}Showing first 500 of {{ txn_total }} — download CSV for all{% endif %}</span></div>
+  <div class="table-responsive">
+    <table class="table align-middle table-sm">
+      <thead><tr><th>Date</th><th>Product</th><th>Type</th><th class="text-end">Qty</th><th class="text-end">Value</th><th class="text-end">Balance</th><th>By</th></tr></thead>
+      <tbody>
+        {% for t in txns %}
+        <tr>
+          <td class="small text-nowrap">{{ t.date|date:"d M Y, H:i" }}</td>
+          <td>{{ t.product.name }}</td>
+          <td>{{ t.get_transaction_type_display }}</td>
+          <td class="text-end {% if t.is_stock_in %}qty-in{% else %}qty-out{% endif %}">{% if t.is_stock_in %}+{% else %}−{% endif %}{{ t.quantity }}</td>
+          <td class="text-end small">{{ t.total_value|naira }}</td>
+          <td class="text-end">{{ t.balance_after }}</td>
+          <td class="small">{{ t.user.full_name|default:"Online customer" }}</td>
+        </tr>
+        {% empty %}<tr><td colspan="7" class="text-muted text-center py-4">No transactions in this period.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

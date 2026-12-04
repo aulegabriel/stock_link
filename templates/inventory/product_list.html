@@ -1,0 +1,79 @@
+{% extends "layouts/app.html" %}
+{% load ui %}
+{% block title %}Products{% endblock %}
+{% block page_title %}Products{% endblock %}
+{% block page_actions %}{% if user.is_business_admin %}<a href="{% url 'inventory:product_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i> Add product</a>{% endif %}{% endblock %}
+{% block content %}
+<form method="get" class="filter-bar mb-3">
+  <div class="row g-2 align-items-center">
+    <div class="col-md-4">
+      <div class="input-group"><span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+        <input type="search" name="q" value="{{ q }}" class="form-control border-start-0" placeholder="Search name, SKU or description"></div>
+    </div>
+    <div class="col-6 col-md-3">
+      <select name="category" class="form-select" data-autosubmit aria-label="Category">
+        <option value="">All categories</option>
+        {% for c in categories %}<option value="{{ c.pk }}" {% if c.pk|stringformat:"s" == category %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <select name="status" class="form-select" data-autosubmit aria-label="Stock status">
+        <option value="">All stock</option>
+        <option value="ok" {% if status == 'ok' %}selected{% endif %}>In stock</option>
+        <option value="low" {% if status == 'low' %}selected{% endif %}>Low stock</option>
+        <option value="out" {% if status == 'out' %}selected{% endif %}>Out of stock</option>
+        <option value="inactive" {% if status == 'inactive' %}selected{% endif %}>Inactive</option>
+      </select>
+    </div>
+    <div class="col-8 col-md-2">
+      <select name="sort" class="form-select" data-autosubmit aria-label="Sort">
+        <option value="name" {% if sort == 'name' %}selected{% endif %}>Sort: Name</option>
+        <option value="qty" {% if sort == 'qty' %}selected{% endif %}>Lowest stock first</option>
+        <option value="-qty" {% if sort == '-qty' %}selected{% endif %}>Highest stock first</option>
+        <option value="-price" {% if sort == '-price' %}selected{% endif %}>Highest price</option>
+        <option value="updated" {% if sort == 'updated' %}selected{% endif %}>Recently updated</option>
+      </select>
+    </div>
+    <div class="col-4 col-md-1 d-grid"><button class="btn btn-soft">Go</button></div>
+  </div>
+</form>
+
+<div class="card">
+  {% if page.object_list %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead><tr><th>Product</th><th>Category</th><th class="text-end">In stock</th><th class="text-end">Min. level</th><th class="text-end">Price</th><th>Status</th><th class="text-end no-print">Actions</th></tr></thead>
+      <tbody>
+        {% for p in page.object_list %}
+        <tr>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              {% if p.image %}<img src="{{ p.image.url }}" class="product-thumb" alt="">{% else %}<span class="product-thumb">{{ p.name|initials }}</span>{% endif %}
+              <div class="min-w-0"><a href="{{ p.get_absolute_url }}" class="fw-semibold text-reset">{{ p.name }}</a>
+                <div class="small text-muted">{% if p.sku %}{{ p.sku }} · {% endif %}per {{ p.get_unit_display|lower }}</div></div>
+            </div>
+          </td>
+          <td>{{ p.category.name|default:"—" }}</td>
+          <td class="text-end fw-bold">{{ p.quantity|qty }}</td>
+          <td class="text-end text-muted">{{ p.reorder_level }}</td>
+          <td class="text-end">{{ p.price|naira }}</td>
+          <td>{% include "partials/stock_badge.html" %}</td>
+          <td class="text-end text-nowrap no-print">
+            <a href="{% url 'inventory:transaction_create' %}?direction=in&product={{ p.pk }}" class="btn btn-sm btn-light border" data-bs-toggle="tooltip" title="Stock in"><i class="bi bi-plus-lg text-success"></i></a>
+            <a href="{% url 'inventory:transaction_create' %}?direction=out&product={{ p.pk }}" class="btn btn-sm btn-light border" data-bs-toggle="tooltip" title="Stock out / sale"><i class="bi bi-dash-lg text-danger"></i></a>
+            {% if user.is_business_admin %}<a href="{% url 'inventory:product_edit' p.pk %}" class="btn btn-sm btn-light border" data-bs-toggle="tooltip" title="Edit"><i class="bi bi-pencil"></i></a>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><i class="bi bi-box"></i>
+    {% if q or category or status %}No products match these filters. <a href="{% url 'inventory:product_list' %}">Clear filters</a>
+    {% else %}No products yet.{% if user.is_business_admin %} <a href="{% url 'inventory:product_create' %}">Add your first product</a>{% endif %}{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% include "partials/pagination.html" %}
+{% endblock %}

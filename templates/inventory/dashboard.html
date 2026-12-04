@@ -1,0 +1,148 @@
+{% extends "layouts/app.html" %}
+{% load static ui %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Good {% now "A" as ampm %}{% if ampm == "AM" %}morning{% else %}day{% endif %}, {{ user.full_name|default:user.username }}{% endblock %}
+{% block page_actions %}
+<a href="{% url 'inventory:transaction_create' %}?direction=in" class="btn btn-light border d-none d-md-inline-flex align-items-center gap-1"><i class="bi bi-box-arrow-in-down"></i> Stock in</a>
+<a href="{% url 'inventory:transaction_create' %}?direction=out" class="btn btn-primary d-none d-md-inline-flex align-items-center gap-1"><i class="bi bi-cart-check"></i> Record sale</a>
+{% endblock %}
+{% block content %}
+
+{% if not has_products %}
+<div class="card border-0 bg-brand-soft mb-4">
+  <div class="card-body p-4 d-md-flex align-items-center justify-content-between gap-3">
+    <div>
+      <h5 class="fw-bold mb-1">Let's set up your inventory</h5>
+      <p class="mb-0 text-muted">Add categories and products with their current quantity. After that, record stock as it comes in and goes out.</p>
+    </div>
+    {% if user.is_business_admin %}<a href="{% url 'inventory:product_create' %}" class="btn btn-primary mt-3 mt-md-0 text-nowrap"><i class="bi bi-plus-lg"></i> Add first product</a>{% endif %}
+  </div>
+</div>
+{% endif %}
+
+{% if attention_payments %}
+<div class="alert alert-warning d-flex align-items-center gap-2"><i class="bi bi-exclamation-triangle"></i>
+  <div class="flex-grow-1">{{ attention_payments }} online payment{{ attention_payments|pluralize }} need{{ attention_payments|pluralize:"s," }} your attention (e.g. paid but stock ran out).</div>
+  <a href="{% url 'payment_admin:list' %}?status=attention" class="btn btn-sm btn-warning">Review</a>
+</div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3">
+    <div class="card stat-card"><div class="d-flex justify-content-between align-items-start">
+      <div><div class="stat-label">Products</div><div class="stat-value">{{ product_count }}</div><div class="small text-muted">{{ total_units|qty }} units in stock</div></div>
+      <div class="stat-icon icon-green"><i class="bi bi-box-seam"></i></div></div></div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="card stat-card"><div class="d-flex justify-content-between align-items-start">
+      <div><div class="stat-label">Stock value</div><div class="stat-value">{{ stock_value|naira:0 }}</div><div class="small text-muted">at selling price</div></div>
+      <div class="stat-icon icon-ink"><i class="bi bi-cash-stack"></i></div></div></div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <a href="{% url 'reports:low_stock' %}" class="card stat-card text-reset"><div class="d-flex justify-content-between align-items-start">
+      <div><div class="stat-label">Low / out of stock</div><div class="stat-value">{{ low_stock_count }}</div><div class="small {% if out_of_stock_count %}text-danger{% else %}text-muted{% endif %}">{{ out_of_stock_count }} completely out</div></div>
+      <div class="stat-icon icon-amber"><i class="bi bi-exclamation-triangle"></i></div></div></a>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="card stat-card"><div class="d-flex justify-content-between align-items-start">
+      <div><div class="stat-label">Sales this month</div><div class="stat-value">{{ sales_month|naira:0 }}</div><div class="small text-muted">{{ online_month|naira:0 }} paid online</div></div>
+      <div class="stat-icon icon-blue"><i class="bi bi-graph-up-arrow"></i></div></div></div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-8">
+    <div class="card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Stock movement — last 14 days</span>
+        <span class="small text-muted fw-normal d-none d-sm-inline">{{ today_count }} transaction{{ today_count|pluralize }} today</span>
+      </div>
+      <div class="card-body"><div class="chart-box"><canvas id="movementChart" aria-label="Stock in and out per day"></canvas></div></div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header">Quick actions</div>
+      <div class="card-body d-grid gap-2">
+        <a href="{% url 'inventory:transaction_create' %}?direction=in" class="quick-action"><i class="bi bi-box-arrow-in-down text-success"></i> Record stock received</a>
+        <a href="{% url 'inventory:transaction_create' %}?direction=out" class="quick-action"><i class="bi bi-cart-check text-danger"></i> Record a sale or stock out</a>
+        {% if user.is_business_admin %}<a href="{% url 'inventory:product_create' %}" class="quick-action"><i class="bi bi-plus-square text-brand"></i> Add a product</a>{% endif %}
+        <a href="{% url 'reports:index' %}" class="quick-action"><i class="bi bi-file-earmark-bar-graph text-primary"></i> View reports</a>
+        {% if current_business %}<a href="{{ current_business.get_absolute_url }}" target="_blank" class="quick-action"><i class="bi bi-share text-secondary"></i> Open my public page</a>{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Needs restocking</span><a href="{% url 'reports:low_stock' %}" class="small fw-semibold">Full list</a>
+      </div>
+      {% if low_stock %}
+      <ul class="list-group list-group-flush">
+        {% for p in low_stock %}
+        <li class="list-group-item d-flex align-items-center gap-3 py-3">
+          <div class="flex-grow-1 min-w-0">
+            <a href="{{ p.get_absolute_url }}" class="fw-semibold text-reset d-block text-truncate">{{ p.name }}</a>
+            <span class="small text-muted">Minimum {{ p.reorder_level }}</span>
+          </div>
+          {% include "partials/stock_badge.html" %}
+          <span class="fw-bold" style="min-width:32px;text-align:right">{{ p.quantity }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="empty-state"><i class="bi bi-emoji-smile"></i>All products are above their minimum level.</div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Recent transactions</span><a href="{% url 'inventory:transaction_list' %}" class="small fw-semibold">View all</a>
+      </div>
+      {% if recent %}
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <tbody>
+            {% for t in recent %}
+            <tr>
+              <td><div class="fw-semibold">{{ t.product.name }}</div><div class="small text-muted">{{ t.date|date:"d M, H:i" }} · {{ t.user.full_name|default:"Online customer" }}</div></td>
+              <td>{% include "partials/txn_type.html" %}</td>
+              <td class="text-end {% if t.is_stock_in %}qty-in{% else %}qty-out{% endif %}">{% if t.is_stock_in %}+{% else %}−{% endif %}{{ t.quantity }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state"><i class="bi bi-arrow-left-right"></i>No stock movements yet.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'vendor/chartjs/chart.umd.min.js' %}"></script>
+<script>
+  const data = {{ chart_json|safe }};
+  new Chart(document.getElementById("movementChart"), {
+    type: "bar",
+    data: {
+      labels: data.labels,
+      datasets: [
+        { label: "Stock in", data: data.stock_in, backgroundColor: "#19a676", borderRadius: 6, maxBarThickness: 18 },
+        { label: "Stock out", data: data.stock_out, backgroundColor: "#f2a93b", borderRadius: 6, maxBarThickness: 18 }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { position: "bottom", labels: { usePointStyle: true, boxWidth: 8 } } },
+      scales: { x: { grid: { display: false } }, y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: "#eef2f0" } } }
+    }
+  });
+</script>
+{% endblock %}

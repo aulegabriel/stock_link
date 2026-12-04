@@ -1,0 +1,23 @@
+{% extends "layouts/app.html" %}
+{% block title %}{% if service %}Edit service{% else %}Add service{% endif %}{% endblock %}
+{% block breadcrumb %}<a href="{% url 'business_admin:service_list' %}" class="small text-muted"><i class="bi bi-arrow-left"></i> Services</a>{% endblock %}
+{% block page_title %}{% if service %}Edit {{ service.name }}{% else %}Add service{% endif %}{% endblock %}
+{% block content %}
+<div class="card" style="max-width:720px">
+  <div class="card-body p-4">
+    <form method="post">{% csrf_token %}
+      {% include "partials/field.html" with field=form.name %}
+      {% include "partials/field.html" with field=form.description %}
+      <div class="row">
+        <div class="col-md-6">{% include "partials/field.html" with field=form.price %}</div>
+        <div class="col-md-6">{% include "partials/field.html" with field=form.price_note %}</div>
+      </div>
+      {% include "partials/field.html" with field=form.is_active %}
+      <div class="d-flex gap-2 justify-content-end">
+        <a href="{% url 'business_admin:service_list' %}" class="btn btn-light border">Cancel</a>
+        <button class="btn btn-primary">Save service</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

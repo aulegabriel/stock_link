@@ -1,0 +1,57 @@
+{% extends "layouts/app.html" %}
+{% load ui %}
+{% block title %}Stock transactions{% endblock %}
+{% block page_title %}Stock transactions{% endblock %}
+{% block page_actions %}
+<a href="{% url 'inventory:transaction_create' %}?direction=in" class="btn btn-light border"><i class="bi bi-box-arrow-in-down me-1"></i><span class="d-none d-md-inline">Stock in</span></a>
+<a href="{% url 'inventory:transaction_create' %}?direction=out" class="btn btn-primary"><i class="bi bi-cart-check me-1"></i><span class="d-none d-md-inline">Sale / stock out</span></a>
+{% endblock %}
+{% block content %}
+<form method="get" class="filter-bar mb-3">
+  <div class="row g-2">
+    <div class="col-md-3"><input type="search" name="q" value="{{ f.q }}" class="form-control" placeholder="Product, reference or note"></div>
+    <div class="col-6 col-md-2">
+      <select name="product" class="form-select" aria-label="Product">
+        <option value="">All products</option>
+        {% for p in products %}<option value="{{ p.pk }}" {% if p.pk|stringformat:"s" == f.product %}selected{% endif %}>{{ p.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <select name="type" class="form-select" aria-label="Type">
+        <option value="">All types</option>
+        {% for code, label in types %}<option value="{{ code }}" {% if code == f.type %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-2"><input type="date" name="from" value="{{ f.from }}" class="form-control" aria-label="From date"></div>
+    <div class="col-6 col-md-2"><input type="date" name="to" value="{{ f.to }}" class="form-control" aria-label="To date"></div>
+    <div class="col-md-1 d-grid"><button class="btn btn-soft">Filter</button></div>
+  </div>
+</form>
+
+<div class="card">
+  {% if page.object_list %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead><tr><th>Date</th><th>Product</th><th>Type</th><th class="text-end">Qty</th><th class="text-end">Balance</th><th class="text-end">Value</th><th>Reference / note</th><th>By</th></tr></thead>
+      <tbody>
+        {% for t in page.object_list %}
+        <tr>
+          <td class="text-nowrap small">{{ t.date|date:"d M Y" }}<div class="text-muted">{{ t.date|date:"H:i" }}</div></td>
+          <td><a href="{{ t.product.get_absolute_url }}" class="fw-semibold text-reset">{{ t.product.name }}</a></td>
+          <td>{% include "partials/txn_type.html" %}</td>
+          <td class="text-end {% if t.is_stock_in %}qty-in{% else %}qty-out{% endif %}">{% if t.is_stock_in %}+{% else %}−{% endif %}{{ t.quantity }}</td>
+          <td class="text-end">{{ t.balance_after }}</td>
+          <td class="text-end small">{{ t.total_value|naira }}</td>
+          <td class="small">{% if t.reference %}<span class="fw-semibold">{{ t.reference }}</span> {% endif %}<span class="text-muted">{{ t.note|truncatechars:40 }}</span></td>
+          <td class="small">{{ t.user.full_name|default:"Online customer" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><i class="bi bi-arrow-left-right"></i>No transactions found.</div>
+  {% endif %}
+</div>
+{% include "partials/pagination.html" %}
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "layouts/app.html" %}
+{% load ui %}
+{% block title %}Low-stock report{% endblock %}
+{% block breadcrumb %}<a href="{% url 'reports:index' %}" class="small text-muted no-print"><i class="bi bi-arrow-left"></i> Reports</a>{% endblock %}
+{% block page_title %}Low-stock & reorder report{% endblock %}
+{% block page_actions %}{% include "reports/_toolbar.html" %}{% endblock %}
+{% block content %}
+<h5 class="print-only fw-bold">Low-stock & reorder report — {{ generated|date:"d M Y" }}</h5>
+<p class="text-muted no-print">Products at or below their minimum level. The suggested quantity tops each item up to twice its minimum level; adjust it to suit your supplier and budget.</p>
+<div class="card">
+  {% if products %}
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Product</th><th>Category</th><th class="text-end">In stock</th><th class="text-end">Minimum</th><th class="text-end">Suggested reorder</th><th class="text-end">Est. cost</th><th>Status</th><th class="no-print"></th></tr></thead>
+      <tbody>
+        {% for p in products %}
+        <tr>
+          <td class="fw-semibold"><a href="{{ p.get_absolute_url }}" class="text-reset">{{ p.name }}</a></td>
+          <td>{{ p.category.name|default:"—" }}</td>
+          <td class="text-end fw-bold">{{ p.quantity }}</td>
+          <td class="text-end">{{ p.reorder_level }}</td>
+          <td class="text-end">{{ p.suggested }} <span class="small text-muted">{{ p.get_unit_display|lower }}</span></td>
+          <td class="text-end">{{ p.suggested_cost|naira }}</td>
+          <td>{% include "partials/stock_badge.html" %}</td>
+          <td class="text-end no-print"><a href="{% url 'inventory:transaction_create' %}?direction=in&product={{ p.pk }}" class="btn btn-sm btn-soft">Restock</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot><tr class="fw-bold"><td colspan="5">Estimated total reorder cost</td><td class="text-end">{{ total_cost|naira }}</td><td colspan="2"></td></tr></tfoot>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><i class="bi bi-emoji-smile"></i>Nothing to reorder — every product is above its minimum level.</div>
+  {% endif %}
+</div>
+{% endblock %}

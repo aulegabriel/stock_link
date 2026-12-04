@@ -1,0 +1,10 @@
+{% extends "layouts/public.html" %}
+{% block title %}Page not available{% endblock %}
+{% block content %}
+<div class="container py-5"><div class="card mx-auto" style="max-width:520px"><div class="empty-state">
+  <i class="bi bi-eye-slash"></i>
+  <h5 class="fw-bold text-body">This business page isn't available</h5>
+  <p>The owner may have hidden it for now.</p>
+  <a href="{% url 'businesses:directory' %}" class="btn btn-primary">Browse other businesses</a>
+</div></div></div>
+{% endblock %}

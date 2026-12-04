@@ -1,0 +1,17 @@
+{% extends "layouts/app.html" %}
+{% block title %}Edit category{% endblock %}
+{% block breadcrumb %}<a href="{% url 'inventory:category_list' %}" class="small text-muted"><i class="bi bi-arrow-left"></i> Categories</a>{% endblock %}
+{% block page_title %}Edit {{ category.name }}{% endblock %}
+{% block content %}
+<div class="card" style="max-width:560px">
+  <div class="card-body p-4">
+    <form method="post">{% csrf_token %}
+      {% include "partials/form_fields.html" %}
+      <div class="d-flex gap-2 justify-content-end">
+        <a href="{% url 'inventory:category_list' %}" class="btn btn-light border">Cancel</a>
+        <button class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

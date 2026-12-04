@@ -1,0 +1,30 @@
+{% extends "layouts/app.html" %}
+{% load ui %}
+{% block title %}Users{% endblock %}
+{% block page_title %}Users{% endblock %}
+{% block page_actions %}<a href="{% url 'accounts:staff_create' %}" class="btn btn-primary"><i class="bi bi-person-plus me-1"></i> Add user</a>{% endblock %}
+{% block content %}
+<div class="row g-3 mb-3">
+  <div class="col-md-6"><div class="card h-100"><div class="card-body small"><strong class="d-block mb-1"><i class="bi bi-shield-check text-brand me-1"></i>Administrator</strong>Manages products, categories, services, the business profile, users and payments, and can do everything staff can.</div></div></div>
+  <div class="col-md-6"><div class="card h-100"><div class="card-body small"><strong class="d-block mb-1"><i class="bi bi-person-badge text-brand me-1"></i>Staff</strong>Views inventory, records stock received and sold, and views reports. Cannot change products, prices or settings.</div></div></div>
+</div>
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Last sign-in</th><th></th></tr></thead>
+      <tbody>
+        {% for m in members %}
+        <tr>
+          <td><div class="d-flex align-items-center gap-2"><span class="avatar">{{ m.full_name|initials }}</span><div><div class="fw-semibold">{{ m.full_name }}{% if m == user %} <span class="text-muted small">(you)</span>{% endif %}</div><div class="small text-muted">{{ m.phone }}</div></div></div></td>
+          <td>{{ m.email }}</td>
+          <td>{{ m.get_role_display }}</td>
+          <td>{% if m.is_active %}<span class="status-pill status-ok">Active</span>{% else %}<span class="status-pill status-muted">Disabled</span>{% endif %}</td>
+          <td class="small text-muted">{% if m.last_login %}{{ m.last_login|date:"d M Y, H:i" }}{% else %}Never{% endif %}</td>
+          <td class="text-end"><a href="{% url 'accounts:staff_edit' m.pk %}" class="btn btn-sm btn-light border">Edit</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

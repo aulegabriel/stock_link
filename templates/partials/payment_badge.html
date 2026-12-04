@@ -1,0 +1,5 @@
+{% if pay.status == 'successful' %}<span class="status-pill status-ok">Successful</span>
+{% elif pay.status == 'pending' %}<span class="status-pill status-pending">Pending</span>
+{% elif pay.status == 'failed' %}<span class="status-pill status-out">Failed</span>
+{% else %}<span class="status-pill status-muted">{{ pay.get_status_display }}</span>{% endif %}
+{% if pay.needs_attention %}<span class="status-pill status-low ms-1" title="{{ pay.note }}">Check</span>{% endif %}

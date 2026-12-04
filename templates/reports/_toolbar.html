@@ -1,0 +1,5 @@
+{% load ui %}
+<div class="d-flex gap-2 no-print">
+  <a href="{% query_replace export='csv' %}" class="btn btn-light border"><i class="bi bi-filetype-csv me-1"></i> CSV</a>
+  <button onclick="window.print()" class="btn btn-light border"><i class="bi bi-printer me-1"></i> Print</button>
+</div>

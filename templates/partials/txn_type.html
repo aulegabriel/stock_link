@@ -1,0 +1,2 @@
+{% if t.is_stock_in %}<span class="badge rounded-pill bg-success-subtle text-success-emphasis"><i class="bi bi-arrow-down-left"></i> {{ t.get_transaction_type_display }}</span>
+{% else %}<span class="badge rounded-pill bg-danger-subtle text-danger-emphasis"><i class="bi bi-arrow-up-right"></i> {{ t.get_transaction_type_display }}</span>{% endif %}

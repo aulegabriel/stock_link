@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block body %}
+<nav class="navbar navbar-expand-lg public-nav sticky-top">
+  <div class="container">
+    <a class="navbar-brand" href="{% url 'core:home' %}"><span class="brand-mark"><i class="bi bi-box-seam"></i></span>{{ SITE_NAME }}</a>
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#publicNav" aria-label="Menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="publicNav">
+      <ul class="navbar-nav me-auto ms-lg-4 gap-lg-2">
+        <li class="nav-item"><a class="nav-link {% active 'core:home' %}" href="{% url 'core:home' %}">Home</a></li>
+        <li class="nav-item"><a class="nav-link {% active 'businesses:directory' %}" href="{% url 'businesses:directory' %}">Find a business</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'businesses:directory' %}?type=services">Service providers</a></li>
+      </ul>
+      <div class="d-flex gap-2 py-2 py-lg-0">
+        {% if user.is_authenticated %}
+          <a href="{% url 'inventory:dashboard' %}" class="btn btn-primary"><i class="bi bi-speedometer2 me-1"></i> My dashboard</a>
+        {% else %}
+          <a href="{% url 'accounts:login' %}" class="btn btn-light border">Sign in</a>
+          <a href="{% url 'accounts:register' %}" class="btn btn-primary">Register your business</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</nav>
+
+{% if messages %}
+<div class="container mt-3">{% include "partials/messages.html" %}</div>
+{% endif %}
+
+<main>{% block content %}{% endblock %}</main>
+
+<footer class="public-footer pt-5 pb-4 mt-5">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-5">
+        <div class="d-flex align-items-center gap-2 text-white fw-bold fs-5 mb-2"><span class="brand-mark"><i class="bi bi-box-seam"></i></span>{{ SITE_NAME }}</div>
+        <p class="small mb-0" style="max-width:380px">{{ SITE_TAGLINE }}. Keep accurate stock records, show customers what you offer, chat on WhatsApp and accept payments online.</p>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="small-caps mb-2" style="color:#7f9a90">Customers</div>
+        <ul class="list-unstyled small d-grid gap-1">
+          <li><a href="{% url 'businesses:directory' %}">Browse businesses</a></li>
+          <li><a href="{% url 'businesses:directory' %}?type=services">Find a service provider</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-md-4">
+        <div class="small-caps mb-2" style="color:#7f9a90">Businesses</div>
+        <ul class="list-unstyled small d-grid gap-1">
+          <li><a href="{% url 'accounts:register' %}">Register your business</a></li>
+          <li><a href="{% url 'accounts:login' %}">Sign in to your dashboard</a></li>
+        </ul>
+      </div>
+    </div>
+    <hr class="border-secondary-subtle opacity-25 my-4">
+    <div class="small d-flex flex-wrap justify-content-between gap-2">
+      <span>&copy; {% now "Y" %} {{ SITE_NAME }}. Web-based inventory management system for SMEs.</span>
+      <span>Payments are processed by the payment provider. We never store card or bank details.</span>
+    </div>
+  </div>
+</footer>
+{% endblock %}

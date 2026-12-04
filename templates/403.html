@@ -1,0 +1,10 @@
+{% extends "layouts/public.html" %}
+{% block title %}Not allowed{% endblock %}
+{% block content %}
+<div class="container py-5"><div class="card mx-auto" style="max-width:520px"><div class="empty-state">
+  <i class="bi bi-shield-lock"></i>
+  <h5 class="fw-bold text-body">You don't have permission for this</h5>
+  <p>This action is only available to the business administrator.</p>
+  <a href="{% url 'inventory:dashboard' %}" class="btn btn-primary">Back to dashboard</a>
+</div></div></div>
+{% endblock %}

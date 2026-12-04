@@ -1,0 +1,116 @@
+{% extends "layouts/public.html" %}
+{% load ui %}
+{% block title %}{{ business.name }}{% endblock %}
+{% block meta_description %}{{ business.name }} — {{ business.get_category_display }}{% if business.short_location %} in {{ business.short_location }}{% endif %}. {{ business.description|truncatechars:140 }}{% endblock %}
+{% block content %}
+<section class="profile-hero">
+  <div class="container">
+    {% if is_member %}
+    <div class="alert alert-light py-2 small d-flex justify-content-between align-items-center mb-4">
+      <span><i class="bi bi-eye me-1"></i> This is how customers see your page{% if not business.is_published %} — <strong>currently hidden</strong>{% endif %}.</span>
+      <a href="{% url 'business_admin:edit_profile' %}" class="fw-semibold">Edit profile</a>
+    </div>
+    {% endif %}
+    <a href="{% url 'businesses:directory' %}" class="small text-white-50"><i class="bi bi-arrow-left"></i> All businesses</a>
+  </div>
+</section>
+
+<div class="container">
+  <div class="card profile-card mb-4">
+    <div class="card-body p-4">
+      <div class="d-md-flex gap-4 align-items-start">
+        {% if business.logo %}<img src="{{ business.logo.url }}" class="biz-logo lg mb-3 mb-md-0" alt="{{ business.name }} logo">{% else %}<div class="biz-logo lg mb-3 mb-md-0">{{ business.name|initials }}</div>{% endif %}
+        <div class="flex-grow-1">
+          <div class="d-flex flex-wrap gap-2 mb-2">
+            <span class="badge rounded-pill bg-brand-soft text-brand">{{ business.get_category_display }}</span>
+            <span class="badge rounded-pill text-bg-light border">{{ business.get_business_type_display }}</span>
+          </div>
+          <h1 class="h2 fw-bold mb-2">{{ business.name }}</h1>
+          <div class="d-flex flex-wrap gap-3 text-muted small mb-3">
+            {% if business.location %}<span><i class="bi bi-geo-alt me-1"></i>{{ business.location }}</span>{% endif %}
+            {% if business.opening_hours %}<span><i class="bi bi-clock me-1"></i>{{ business.opening_hours }}</span>{% endif %}
+            {% if business.phone %}<span><i class="bi bi-telephone me-1"></i>{{ business.phone }}</span>{% endif %}
+            {% if business.email %}<span><i class="bi bi-envelope me-1"></i>{{ business.email }}</span>{% endif %}
+          </div>
+          {% if business.description %}<p class="mb-0" style="max-width:760px">{{ business.description|linebreaksbr }}</p>{% endif %}
+        </div>
+        <div class="d-grid gap-2 mt-3 mt-md-0 text-nowrap" style="min-width:250px">
+          {% if business.whatsapp or business.phone %}
+          <a href="{{ business.whatsapp_url }}" target="_blank" rel="noopener" class="btn btn-whatsapp btn-lg"><i class="bi bi-whatsapp me-1"></i> Chat on WhatsApp</a>
+          {% endif %}
+          {% if business.phone %}<a href="tel:{{ business.phone }}" class="btn btn-light border"><i class="bi bi-telephone me-1"></i> Call</a>{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if services %}
+  <section class="mb-5">
+    <h2 class="h4 fw-bold mb-3">Services</h2>
+    <div class="row g-3">
+      {% for s in services %}
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100">
+          <div class="card-body d-flex flex-column">
+            <div class="d-flex gap-3 align-items-start mb-2">
+              <div class="feature-icon" style="width:40px;height:40px;font-size:1.1rem"><i class="bi bi-tools"></i></div>
+              <div>
+                <h5 class="fw-bold mb-1">{{ s.name }}</h5>
+                {% if s.price %}<div class="price">{{ s.price|naira }} {% if s.price_note %}<span class="small text-muted fw-normal">{{ s.price_note }}</span>{% endif %}</div>
+                {% else %}<div class="small text-muted">Price depends on the job — ask for a quote</div>{% endif %}
+              </div>
+            </div>
+            {% if s.description %}<p class="text-muted small">{{ s.description }}</p>{% endif %}
+            <div class="mt-auto d-flex gap-2">
+              <a href="{{ s.whatsapp_url }}" target="_blank" rel="noopener" class="btn btn-outline-whatsapp flex-fill"><i class="bi bi-whatsapp"></i> Enquire</a>
+              {% if s.can_pay_online %}<a href="{% url 'payments:checkout_service' s.pk %}" class="btn btn-primary flex-fill"><i class="bi bi-credit-card"></i> Pay</a>{% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if products or q %}
+  <section class="mb-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <h2 class="h4 fw-bold mb-0">Products</h2>
+      <form method="get" class="d-flex gap-2"><input type="search" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Search products"><button class="btn btn-sm btn-light border">Search</button></form>
+    </div>
+    {% if products %}
+    <div class="row g-3">
+      {% for p in products %}
+      <div class="col-6 col-md-4 col-lg-3">
+        <div class="card item-card">
+          <div class="item-img{% if not p.image %} is-empty{% endif %}">{% if p.image %}<img src="{{ p.image.url }}" alt="{{ p.name }}">{% else %}<i class="bi bi-box-seam"></i>{% endif %}</div>
+          <div class="card-body d-flex flex-column p-3">
+            {% if p.category %}<div class="small-caps mb-1">{{ p.category.name }}</div>{% endif %}
+            <h6 class="fw-bold mb-1">{{ p.name }}</h6>
+            <div class="price mb-1">{{ p.price|naira }} <span class="small text-muted fw-normal">/ {{ p.get_unit_display|lower }}</span></div>
+            <div class="small mb-3">
+              {% if p.quantity == 0 %}<span class="text-danger"><i class="bi bi-x-circle"></i> Out of stock</span>
+              {% elif p.is_low_stock %}<span class="text-warning-emphasis"><i class="bi bi-exclamation-circle"></i> Only {{ p.quantity }} left</span>
+              {% else %}<span class="text-success"><i class="bi bi-check-circle"></i> In stock</span>{% endif %}
+            </div>
+            <div class="mt-auto d-grid gap-2">
+              {% if p.can_buy_online %}<a href="{% url 'payments:checkout_product' p.pk %}" class="btn btn-primary btn-sm">Buy & pay online</a>{% endif %}
+              {% if business.whatsapp or business.phone %}<a href="{{ p.whatsapp_url }}" target="_blank" rel="noopener" class="btn btn-outline-whatsapp btn-sm"><i class="bi bi-whatsapp"></i> Ask on WhatsApp</a>{% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="card"><div class="empty-state"><i class="bi bi-search"></i>No products match “{{ q }}”.</div></div>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  {% if not products and not services and not q %}
+  <div class="card mb-5"><div class="empty-state"><i class="bi bi-chat-dots"></i>This business hasn't listed products or services yet. Chat with them on WhatsApp to ask what's available.</div></div>
+  {% endif %}
+</div>
+{% endblock %}

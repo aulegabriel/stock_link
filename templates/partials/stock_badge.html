@@ -1,0 +1,4 @@
+{% if not p.is_active %}<span class="status-pill status-muted">Inactive</span>
+{% elif p.stock_status == 'out' %}<span class="status-pill status-out">Out of stock</span>
+{% elif p.stock_status == 'low' %}<span class="status-pill status-low">Low stock</span>
+{% else %}<span class="status-pill status-ok">In stock</span>{% endif %}

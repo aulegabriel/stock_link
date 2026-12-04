@@ -1,0 +1,65 @@
+{% extends "layouts/app.html" %}
+{% load static ui %}
+{% block title %}Payments report{% endblock %}
+{% block breadcrumb %}<a href="{% url 'reports:index' %}" class="small text-muted no-print"><i class="bi bi-arrow-left"></i> Reports</a>{% endblock %}
+{% block page_title %}Online payments report{% endblock %}
+{% block page_actions %}{% include "reports/_toolbar.html" %}{% endblock %}
+{% block content %}
+<h5 class="print-only fw-bold">Online payments: {{ start|date:"d M Y" }} – {{ end|date:"d M Y" }}</h5>
+<form method="get" class="filter-bar mb-3 d-flex flex-wrap gap-2 align-items-end">
+  <div><label class="form-label small mb-1">From</label><input type="date" name="from" value="{{ start|date:'Y-m-d' }}" class="form-control"></div>
+  <div><label class="form-label small mb-1">To</label><input type="date" name="to" value="{{ end|date:'Y-m-d' }}" class="form-control"></div>
+  <button class="btn btn-primary">Apply</button>
+</form>
+<div class="row g-3 mb-3">
+  <div class="col-md-4"><div class="card stat-card"><div class="stat-label">Received</div><div class="stat-value">{{ received|naira:0 }}</div></div></div>
+  <div class="col-6 col-md-4"><div class="card stat-card"><div class="stat-label">From products</div><div class="stat-value">{{ products_total|naira:0 }}</div></div></div>
+  <div class="col-6 col-md-4"><div class="card stat-card"><div class="stat-label">From services</div><div class="stat-value">{{ services_total|naira:0 }}</div></div></div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-lg-8"><div class="card h-100"><div class="card-header">Amount received per day</div><div class="card-body"><div class="chart-box"><canvas id="payChart"></canvas></div></div></div></div>
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header">By status</div>
+      <ul class="list-group list-group-flush">
+        {% for row in status_rows %}
+        <li class="list-group-item d-flex justify-content-between py-3"><span>{{ row.label }}</span><span><strong>{{ row.count }}</strong> · {{ row.total|naira:0 }}</span></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <div class="table-responsive">
+    <table class="table align-middle table-sm">
+      <thead><tr><th>Date</th><th>Reference</th><th>Item</th><th>Customer</th><th class="text-end">Amount</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for pay in payments %}
+        <tr>
+          <td class="small text-nowrap">{{ pay.created_at|date:"d M Y, H:i" }}</td>
+          <td><a href="{% url 'payment_admin:detail' pay.pk %}"><code>{{ pay.reference }}</code></a></td>
+          <td>{{ pay.quantity }} × {{ pay.description }}</td>
+          <td>{{ pay.customer_name }}</td>
+          <td class="text-end">{{ pay.amount|naira }}</td>
+          <td>{% include "partials/payment_badge.html" %}</td>
+        </tr>
+        {% empty %}<tr><td colspan="6" class="text-muted text-center py-4">No payments in this period.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'vendor/chartjs/chart.umd.min.js' %}"></script>
+<script>
+  const d = {{ chart_json|safe }};
+  new Chart(document.getElementById("payChart"), {
+    type: "line",
+    data: { labels: d.labels, datasets: [{ label: "₦ received", data: d.values, borderColor: "#0e7a5a",
+      backgroundColor: "rgba(14,122,90,.12)", fill: true, tension: .3, pointRadius: 2 }] },
+    options: { maintainAspectRatio: false, plugins: { legend: { display: false } },
+      scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: "#eef2f0" },
+        ticks: { callback: v => "₦" + Number(v).toLocaleString() } } } }
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "layouts/app.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block breadcrumb %}<a href="{% url 'inventory:transaction_list' %}" class="small text-muted"><i class="bi bi-arrow-left"></i> Stock transactions</a>{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="btn-group mb-3" role="group" aria-label="Direction">
+      <a href="?direction=in{% if form.product.value %}&product={{ form.product.value }}{% endif %}" class="btn {% if direction == 'in' %}btn-primary{% else %}btn-light border{% endif %}"><i class="bi bi-box-arrow-in-down me-1"></i> Stock in</a>
+      <a href="?direction=out{% if form.product.value %}&product={{ form.product.value }}{% endif %}" class="btn {% if direction == 'out' %}btn-primary{% else %}btn-light border{% endif %}"><i class="bi bi-box-arrow-up me-1"></i> Stock out</a>
+      <a href="?{% if form.product.value %}product={{ form.product.value }}{% endif %}" class="btn {% if not direction %}btn-primary{% else %}btn-light border{% endif %}">Any</a>
+    </div>
+    <div class="card">
+      <div class="card-body p-4">
+        <form method="post">{% csrf_token %}
+          <input type="hidden" name="direction" value="{{ direction }}">
+          <input type="hidden" name="next" value="{{ next }}">
+          {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+          {% include "partials/field.html" with field=form.product %}
+          <div class="row">
+            <div class="col-md-6">{% include "partials/field.html" with field=form.transaction_type %}</div>
+            <div class="col-md-6">{% include "partials/field.html" with field=form.quantity %}</div>
+            <div class="col-md-6">{% include "partials/field.html" with field=form.unit_price %}</div>
+            <div class="col-md-6">{% include "partials/field.html" with field=form.date %}</div>
+          </div>
+          {% include "partials/field.html" with field=form.reference %}
+          {% include "partials/field.html" with field=form.note %}
+          <div class="d-flex flex-wrap gap-2 justify-content-end">
+            <a href="{% url 'inventory:transaction_list' %}" class="btn btn-light border">Cancel</a>
+            <button class="btn btn-light border" name="add_another" value="1">Save and record another</button>
+            <button class="btn btn-primary"><i class="bi bi-check2 me-1"></i> Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card bg-brand-soft border-0">
+      <div class="card-body small">
+        <h6 class="fw-bold"><i class="bi bi-info-circle me-1"></i> How stock is updated</h6>
+        <p class="mb-2"><strong class="text-success">Stock in</strong> adds to the quantity: goods received from a supplier, items returned by a customer, or a correction after counting.</p>
+        <p class="mb-2"><strong class="text-danger">Stock out</strong> reduces the quantity: a sale, items used on a job (e.g. pipes for a plumbing job), damaged or expired goods, or a correction.</p>
+        <p class="mb-0">You can't take out more than you have. Every entry is saved with the date and your name, so the history can always be checked.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

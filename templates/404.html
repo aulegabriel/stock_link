@@ -1,0 +1,10 @@
+{% extends "layouts/public.html" %}
+{% block title %}Page not found{% endblock %}
+{% block content %}
+<div class="container py-5"><div class="card mx-auto" style="max-width:520px"><div class="empty-state">
+  <i class="bi bi-signpost-split"></i>
+  <h5 class="fw-bold text-body">Page not found</h5>
+  <p>The page you're looking for doesn't exist or has moved.</p>
+  <a href="{% url 'core:home' %}" class="btn btn-primary">Go home</a>
+</div></div></div>
+{% endblock %}

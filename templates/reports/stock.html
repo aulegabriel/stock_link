@@ -1,0 +1,46 @@
+{% extends "layouts/app.html" %}
+{% load ui %}
+{% block title %}Current stock report{% endblock %}
+{% block breadcrumb %}<a href="{% url 'reports:index' %}" class="small text-muted no-print"><i class="bi bi-arrow-left"></i> Reports</a>{% endblock %}
+{% block page_title %}Current stock report{% endblock %}
+{% block page_actions %}{% include "reports/_toolbar.html" %}{% endblock %}
+{% block content %}
+<h5 class="print-only fw-bold">Current stock report</h5>
+<form method="get" class="filter-bar mb-3 d-flex flex-wrap gap-2 align-items-center">
+  <select name="category" class="form-select w-auto" data-autosubmit aria-label="Category">
+    <option value="">All categories</option>
+    {% for c in categories %}<option value="{{ c.pk }}" {% if c.pk|stringformat:"s" == category %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+  </select>
+  <span class="small text-muted ms-auto">Generated {{ generated|date:"d M Y, H:i" }}</span>
+</form>
+<div class="row g-3 mb-3">
+  <div class="col-4"><div class="card stat-card"><div class="stat-label">Products</div><div class="stat-value">{{ products|length }}</div></div></div>
+  <div class="col-4"><div class="card stat-card"><div class="stat-label">Units in stock</div><div class="stat-value">{{ totals.units|default:0|qty }}</div></div></div>
+  <div class="col-4"><div class="card stat-card"><div class="stat-label">Total value</div><div class="stat-value">{{ totals.total_value|default:0|naira:0 }}</div></div></div>
+</div>
+<div class="card">
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Product</th><th>Category</th><th class="text-end">Qty</th><th class="text-end">Min.</th><th class="text-end">Price</th><th class="text-end">Value</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for p in products %}
+        <tr>
+          <td class="fw-semibold">{{ p.name }}<div class="small text-muted fw-normal">{{ p.sku }}</div></td>
+          <td>{{ p.category.name|default:"—" }}</td>
+          <td class="text-end fw-bold">{{ p.quantity|qty }} <span class="small text-muted fw-normal">{{ p.get_unit_display|lower }}</span></td>
+          <td class="text-end text-muted">{{ p.reorder_level }}</td>
+          <td class="text-end">{{ p.price|naira }}</td>
+          <td class="text-end">{{ p.value|naira }}</td>
+          <td>{% include "partials/stock_badge.html" %}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7"><div class="empty-state">No products to report.</div></td></tr>
+        {% endfor %}
+      </tbody>
+      {% if products %}
+      <tfoot><tr class="fw-bold"><td colspan="2">Total</td><td class="text-end">{{ totals.units|qty }}</td><td></td><td></td><td class="text-end">{{ totals.total_value|naira }}</td><td></td></tr></tfoot>
+      {% endif %}
+    </table>
+  </div>
+</div>
+{% endblock %}
