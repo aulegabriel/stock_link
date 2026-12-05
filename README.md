@@ -1,8 +1,7 @@
 # StockLink — Web-Based Inventory Management System for SMEs
 
 Implementation of the project *"Design and Implementation of a Web-Based Inventory Management
-System for Small and Medium Enterprises (SMEs)"* (Terfa Sekegh David, Rev. Fr. Moses Orshio Adasu
-University, Makurdi).
+System for Small and Medium Enterprises (SMEs)".
 
 Inventory management is the core of the system. Business/service-provider profiles, WhatsApp
 contact and online payment are supporting features connected to it (Chapter 1.4 and 3.4).
